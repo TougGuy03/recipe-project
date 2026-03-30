@@ -1,0 +1,17 @@
+# Global OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Frontend
+recipe-frontend/node_modules/
+recipe-frontend/dist/
+recipe-frontend/.vite/
+
+# Backend build/cache artifacts
+recipe-service/target/
+recipe-service/.m2/
+recipe-service/data/*.mv.db
+recipe-service/data/*.trace.db
+
