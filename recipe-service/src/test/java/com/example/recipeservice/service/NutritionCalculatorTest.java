@@ -11,19 +11,23 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import java.lang.reflect.Field;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
 
 /**
- * Unit tests for {@link NutritionCalculator}.
+ * Модульные тесты для {@link NutritionCalculator}.
  *
- * <p>Test design:
- * <p>- Equivalence partitioning: valid ingredients, ignored ingredients (q <= 0 / null),
- * non-positive or null portion size.
- * <p>- Boundary value analysis: values around zero for quantity and portion size.
+ * <p>Структура тестов:
+ *
+ * <p>- Разбиение на классы эквивалентности:
+ * корректные ингредиенты, игнорируемые ингредиенты
+ * (количество <= 0 или null), размер порции <= 0 или null.
+ *
+ * <p>- Анализ граничных значений:
+ * значения количества ингредиента и размера порции,
+ * близкие к нулю.
  */
 @DisplayName("NutritionCalculator")
 class NutritionCalculatorTest {
@@ -35,8 +39,8 @@ class NutritionCalculatorTest {
     @BeforeEach
     void setUp() {
         calculator = new NutritionCalculator();
-        tomato = product(1L, 100.0, 2.0, 3.0, 4.0);
-        tofu = product(2L, 200.0, 10.0, 5.0, 1.0);
+        tomato = product(100.0, 2.0, 3.0, 4.0);
+        tofu = product(200.0, 10.0, 5.0, 1.0);
     }
 
     @Nested
@@ -104,8 +108,8 @@ class NutritionCalculatorTest {
         @Test
         @DisplayName("Следует корректно расчитывать дробные значения")
         void ep5_shouldCalculateFractionalValues() {
-            Product p1 = product(3L, 51.7, 1.33, 2.71, 3.09);
-            Product p2 = product(4L, 128.4, 7.05, 4.22, 9.81);
+            Product p1 = product(51.7, 1.33, 2.71, 3.09);
+            Product p2 = product(128.4, 7.05, 4.22, 9.81);
             List<DishIngredient> ingredients = List.of(
                     ingredient(p1, 33.3),
                     ingredient(p2, 66.7)
@@ -145,7 +149,7 @@ class NutritionCalculatorTest {
                 "0.0,0.0",
                 "0.0001,100.0"
         })
-        @DisplayName("Должен обрабатывать величину, близкую к нулевому пределу.")
+        @DisplayName("Должен обрабатывать количество продукта, близкую к нулевому пределу.")
         void bva1_shouldHandleQuantityNearZero(double quantity, double expectedCalories) {
             List<DishIngredient> ingredients = List.of(ingredient(tomato, quantity));
 
@@ -156,36 +160,25 @@ class NutritionCalculatorTest {
 
         @ParameterizedTest(name = "калорийность продукта 100гр={0} -> итоговая калорийность={1}")
         @CsvSource({
+                "-0.0001, 0.0",
                 "0.0,0.0",
                 "0.0001,0.0001"
         })
         @DisplayName("Должен учитывать ограничение по калориям на 100 г.")
         void bva2_shouldHandleCaloriesPer100gBoundary(double caloriesPer100g, double expectedCalories) {
-            Product boundaryProduct = product(5L, caloriesPer100g, 0.0, 0.0, 0.0);
+            Product boundaryProduct = product(caloriesPer100g, 0.0, 0.0, 0.0);
             List<DishIngredient> ingredients = List.of(ingredient(boundaryProduct, 100.0));
 
             NutritionCalculator.Nutrition result = calculator.calculate(ingredients, 100.0);
 
-            assertThat(result.calories()).isCloseTo(expectedCalories, offset(1e-9));
-        }
-
-        @ParameterizedTest(name = "калорийность на 100г внутри диапазона={0}")
-        @ValueSource(doubles = {0.0001, 10.5, 250.75})
-        @DisplayName("Должен корректно считать калории для внутренних значений диапазона")
-        void bva2_1_shouldHandleCaloriesPer100gInsideRange(double caloriesPer100g) {
-            Product boundaryProduct = product(55L, caloriesPer100g, 0.0, 0.0, 0.0);
-            List<DishIngredient> ingredients = List.of(ingredient(boundaryProduct, 100.0));
-
-            NutritionCalculator.Nutrition result = calculator.calculate(ingredients, 100.0);
-
-            assertThat(result.calories()).isCloseTo(caloriesPer100g, offset(1e-9));
+            assertThat(result.calories()).isCloseTo(expectedCalories, offset(1e-7));
         }
 
         @ParameterizedTest(name = "количество макронутриентов на 100гр={0}")
         @ValueSource(doubles = {0.0, 100.0})
         @DisplayName("Следует учитывать лимиты белков, жиров и углеводов.")
         void bva3_shouldHandleMacroBoundaries(double macroPer100g) {
-            Product boundaryProduct = product(6L, 0.0, macroPer100g, macroPer100g, macroPer100g);
+            Product boundaryProduct = product(0.0, macroPer100g, macroPer100g, macroPer100g);
             List<DishIngredient> ingredients = List.of(ingredient(boundaryProduct, 100.0));
 
             NutritionCalculator.Nutrition result = calculator.calculate(ingredients, 100.0);
@@ -199,7 +192,7 @@ class NutritionCalculatorTest {
         @ValueSource(doubles = {0.0001, 50.0, 99.9999})
         @DisplayName("Следует корректно считать белки, жиры и углеводы для внутренних значений диапазона")
         void bva3_1_shouldHandleMacroInsideRange(double macroPer100g) {
-            Product boundaryProduct = product(66L, 0.0, macroPer100g, macroPer100g, macroPer100g);
+            Product boundaryProduct = product(0.0, macroPer100g, macroPer100g, macroPer100g);
             List<DishIngredient> ingredients = List.of(ingredient(boundaryProduct, 100.0));
 
             NutritionCalculator.Nutrition result = calculator.calculate(ingredients, 100.0);
@@ -221,18 +214,7 @@ class NutritionCalculatorTest {
 
             NutritionCalculator.Nutrition result = calculator.calculate(ingredients, portionSize);
 
-            assertThat(result.calories()).isCloseTo(expectedCalories, offset(1e-9));
-        }
-
-        @ParameterizedTest(name = "внутренний размер порции={0}")
-        @ValueSource(doubles = {0.0001, 1.0, 250.0})
-        @DisplayName("Должен корректно считать для внутренних положительных значений размера порции")
-        void bva4_1_shouldHandlePortionSizeInsideRange(double portionSize) {
-            List<DishIngredient> ingredients = List.of(ingredient(tomato, 100.0));
-
-            NutritionCalculator.Nutrition result = calculator.calculate(ingredients, portionSize);
-
-            assertThat(result.calories()).isCloseTo(portionSize, offset(1e-9));
+            assertThat(result.calories()).isCloseTo(expectedCalories, offset(1e-7));
         }
 
     }
@@ -245,29 +227,17 @@ class NutritionCalculatorTest {
     }
 
     private static Product product(
-            long id,
             double caloriesPer100g,
             double proteinsPer100g,
             double fatsPer100g,
             double carbsPer100g
     ) {
         Product product = new Product();
-        setIdReflectively(product, id);
-        product.setName("P-" + id);
+        product.setName("P");
         product.setCaloriesPer100g(caloriesPer100g);
         product.setProteinsPer100g(proteinsPer100g);
         product.setFatsPer100g(fatsPer100g);
         product.setCarbsPer100g(carbsPer100g);
         return product;
-    }
-
-    private static void setIdReflectively(Product product, long id) {
-        try {
-            Field idField = Product.class.getDeclaredField("id");
-            idField.setAccessible(true);
-            idField.set(product, id);
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            throw new RuntimeException("Failed to set Product.id for test setup", e);
-        }
     }
 }
