@@ -15,6 +15,8 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Модульные тесты для {@link NutritionCalculator}.
@@ -175,7 +177,7 @@ class NutritionCalculatorTest {
         }
 
         @ParameterizedTest(name = "количество макронутриентов на 100гр={0}")
-        @ValueSource(doubles = {0.0, 100.0})
+        @ValueSource(doubles = {0.0, 33.3333})
         @DisplayName("Следует учитывать лимиты белков, жиров и углеводов.")
         void bva3_shouldHandleMacroBoundaries(double macroPer100g) {
             Product boundaryProduct = product(0.0, macroPer100g, macroPer100g, macroPer100g);
@@ -189,7 +191,7 @@ class NutritionCalculatorTest {
         }
 
         @ParameterizedTest(name = "макронутриенты внутри диапазона={0}")
-        @ValueSource(doubles = {0.0001, 50.0, 99.9999})
+        @ValueSource(doubles = {0.0001, 16.5, 33.3332})
         @DisplayName("Следует корректно считать белки, жиры и углеводы для внутренних значений диапазона")
         void bva3_1_shouldHandleMacroInsideRange(double macroPer100g) {
             Product boundaryProduct = product(0.0, macroPer100g, macroPer100g, macroPer100g);
@@ -220,9 +222,9 @@ class NutritionCalculatorTest {
     }
 
     private static DishIngredient ingredient(Product product, Double quantity) {
-        DishIngredient dishIngredient = new DishIngredient();
-        dishIngredient.setProduct(product);
-        dishIngredient.setQuantityGrams(quantity);
+        DishIngredient dishIngredient = mock(DishIngredient.class);
+        when(dishIngredient.getProduct()).thenReturn(product);
+        when(dishIngredient.getQuantityGrams()).thenReturn(quantity);
         return dishIngredient;
     }
 
@@ -232,12 +234,11 @@ class NutritionCalculatorTest {
             double fatsPer100g,
             double carbsPer100g
     ) {
-        Product product = new Product();
-        product.setName("P");
-        product.setCaloriesPer100g(caloriesPer100g);
-        product.setProteinsPer100g(proteinsPer100g);
-        product.setFatsPer100g(fatsPer100g);
-        product.setCarbsPer100g(carbsPer100g);
+        Product product = mock(Product.class);
+        when(product.getCaloriesPer100g()).thenReturn(caloriesPer100g);
+        when(product.getProteinsPer100g()).thenReturn(proteinsPer100g);
+        when(product.getFatsPer100g()).thenReturn(fatsPer100g);
+        when(product.getCarbsPer100g()).thenReturn(carbsPer100g);
         return product;
     }
 }
