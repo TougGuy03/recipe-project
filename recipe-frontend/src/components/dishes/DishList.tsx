@@ -66,6 +66,7 @@ export const DishList: React.FC = () => {
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-6">Dishes</h1>
         <Link
+          data-testid="dish-create-link"
           to="/dishes/create"
           className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
         >
@@ -236,7 +237,7 @@ interface DishCardProps {
 
 const DishCard: React.FC<DishCardProps> = ({ dish, onDelete }) => {
   return (
-    <div className="bg-white rounded-lg shadow p-6">
+    <div data-testid={`dish-card-${dish.id}`} className="bg-white rounded-lg shadow p-6">
       {dish.photos && dish.photos.length > 0 && (
         <img
           src={dish.photos[0]}
@@ -244,7 +245,7 @@ const DishCard: React.FC<DishCardProps> = ({ dish, onDelete }) => {
           className="w-full h-48 object-cover rounded mb-4"
         />
       )}
-      <h3 className="text-xl font-semibold mb-2">{dish.name}</h3>
+      <h3 data-testid="dish-card-name" className="text-xl font-semibold mb-2">{dish.name}</h3>
       <p className="text-gray-600 mb-4">{dish.category}</p>
 
       <div className="grid grid-cols-2 gap-2 mb-4 text-sm">
@@ -284,18 +285,21 @@ const DishCard: React.FC<DishCardProps> = ({ dish, onDelete }) => {
 
       <div className="flex gap-2">
         <Link
+          data-testid="dish-details"
           to={`/dishes/${dish.id}`}
           className="flex-1 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded text-center"
         >
           View
         </Link>
         <Link
+          data-testid="dish-edit"
           to={`/dishes/${dish.id}/edit`}
           className="flex-1 bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded text-center"
         >
           Edit
         </Link>
         <button
+          data-testid="dish-delete"
           onClick={onDelete}
           className="flex-1 bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
         >

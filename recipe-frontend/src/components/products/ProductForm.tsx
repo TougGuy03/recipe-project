@@ -187,12 +187,13 @@ export const ProductForm: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-6">
+      <form data-testid="product-form" onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-6">
         <div className="mb-4">
           <label className="block text-gray-700 text-sm font-bold mb-2">
             Name *
           </label>
           <input
+            data-testid="product-name"
             type="text"
             name="name"
             value={formData.name}
@@ -232,6 +233,7 @@ export const ProductForm: React.FC = () => {
             <div className="flex gap-2">
               <div className="flex-1">
                 <input
+                  data-testid="product-photo-file-input"
                   type="file"
                   multiple
                   accept="image/*"
@@ -245,6 +247,7 @@ export const ProductForm: React.FC = () => {
           {formData.photos.length < 5 && (
             <div className="mt-2 flex gap-2">
               <input
+                data-testid="product-photo-url"
                 type="text"
                 placeholder="Or paste image URL..."
                 onKeyPress={(e) => {
@@ -257,6 +260,7 @@ export const ProductForm: React.FC = () => {
                 className="flex-1 border rounded px-3 py-2 text-sm"
               />
               <button
+                data-testid="product-photo-add-url"
                 type="button"
                 onClick={(e) => {
                   const input = (e.currentTarget.previousSibling as HTMLInputElement);
@@ -276,6 +280,7 @@ export const ProductForm: React.FC = () => {
             Composition Text
           </label>
           <textarea
+            data-testid="product-composition"
             name="compositionText"
             value={formData.compositionText || ''}
             onChange={handleChange}
@@ -289,6 +294,7 @@ export const ProductForm: React.FC = () => {
               Category *
             </label>
             <select
+              data-testid="product-category"
               name="category"
               value={formData.category}
               onChange={handleChange}
@@ -308,6 +314,7 @@ export const ProductForm: React.FC = () => {
               Cooking Need *
             </label>
             <select
+              data-testid="product-cooking-need"
               name="cookingNeed"
               value={formData.cookingNeed}
               onChange={handleChange}
@@ -329,6 +336,7 @@ export const ProductForm: React.FC = () => {
               Calories (per 100g) *
             </label>
             <input
+              data-testid="product-kcal"
               type="text"
               inputMode="decimal"
               name="caloriesPer100g"
@@ -345,6 +353,7 @@ export const ProductForm: React.FC = () => {
               Proteins (g) *
             </label>
             <input
+              data-testid="product-protein"
               type="text"
               inputMode="decimal"
               name="proteinsPer100g"
@@ -361,6 +370,7 @@ export const ProductForm: React.FC = () => {
               Fats (g) *
             </label>
             <input
+              data-testid="product-fat"
               type="text"
               inputMode="decimal"
               name="fatsPer100g"
@@ -377,6 +387,7 @@ export const ProductForm: React.FC = () => {
               Carbs (g) *
             </label>
             <input
+              data-testid="product-carbs"
               type="text"
               inputMode="decimal"
               name="carbsPer100g"
@@ -396,6 +407,7 @@ export const ProductForm: React.FC = () => {
           <div className="flex gap-4">
             <label className="flex items-center">
               <input
+                data-testid="product-vegan"
                 type="checkbox"
                 name="vegan"
                 checked={formData.vegan}
@@ -406,6 +418,7 @@ export const ProductForm: React.FC = () => {
             </label>
             <label className="flex items-center">
               <input
+                data-testid="product-no-gluten"
                 type="checkbox"
                 name="noGluten"
                 checked={formData.noGluten}
@@ -416,6 +429,7 @@ export const ProductForm: React.FC = () => {
             </label>
             <label className="flex items-center">
               <input
+                data-testid="product-no-sugar"
                 type="checkbox"
                 name="noSugar"
                 checked={formData.noSugar}
@@ -429,12 +443,14 @@ export const ProductForm: React.FC = () => {
 
         <div className="flex gap-4">
           <button
+            data-testid="product-submit"
             type="submit"
             className="flex-1 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
           >
             {id ? 'Update Product' : 'Create Product'}
           </button>
           <button
+            data-testid="product-cancel"
             type="button"
             onClick={() => navigate('/products')}
             className="flex-1 bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"

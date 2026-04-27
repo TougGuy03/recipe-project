@@ -65,6 +65,7 @@ export const ProductList: React.FC = () => {
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-6">Products</h1>
         <Link
+          data-testid="product-create-link"
           to="/products/create"
           className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
         >
@@ -251,7 +252,7 @@ interface ProductCardProps {
 
 const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete }) => {
   return (
-    <div className="bg-white rounded-lg shadow p-6">
+    <div data-testid={`product-card-${product.id}`} className="bg-white rounded-lg shadow p-6">
       {product.photos && product.photos.length > 0 && (
         <img
           src={product.photos[0]}
@@ -259,7 +260,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete }) => {
           className="w-full h-48 object-cover rounded mb-4"
         />
       )}
-      <h3 className="text-xl font-semibold mb-2">{product.name}</h3>
+      <h3 data-testid="product-card-name" className="text-xl font-semibold mb-2">{product.name}</h3>
       <p className="text-gray-600 mb-4">{product.category}</p>
 
       <div className="grid grid-cols-2 gap-2 mb-4 text-sm">
@@ -299,18 +300,21 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onDelete }) => {
 
       <div className="flex gap-2">
         <Link
+          data-testid="product-details"
           to={`/products/${product.id}`}
           className="flex-1 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded text-center"
         >
           View
         </Link>
         <Link
+          data-testid="product-edit"
           to={`/products/${product.id}/edit`}
           className="flex-1 bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded text-center"
         >
           Edit
         </Link>
         <button
+          data-testid="product-delete"
           onClick={onDelete}
           className="flex-1 bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
         >

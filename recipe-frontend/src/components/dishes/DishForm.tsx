@@ -391,6 +391,10 @@ export const DishForm: React.FC = () => {
       setFormError('Please select a category or add a category macro in the dish name');
       return;
     }
+    if (portionSize <= 0) {
+      setFormError('Portion size must be greater than 0.');
+      return;
+    }
     if (
       formData.proteinsPerPortion > portionSize ||
       formData.fatsPerPortion > portionSize ||
@@ -464,7 +468,7 @@ export const DishForm: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-6">
+      <form data-testid="dish-form" onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-6">
         {/* Basic Info Section */}
         <div className="mb-6">
           <h2 className="text-xl font-semibold mb-4">Basic Information</h2>
@@ -474,6 +478,7 @@ export const DishForm: React.FC = () => {
               Name *
             </label>
             <input
+              data-testid="dish-name"
               type="text"
               name="name"
               value={formData.name}
@@ -517,6 +522,7 @@ export const DishForm: React.FC = () => {
               <div className="flex gap-2">
                 <div className="flex-1">
                   <input
+                    data-testid="dish-photo-file-input"
                     type="file"
                     multiple
                     accept="image/*"
@@ -530,6 +536,7 @@ export const DishForm: React.FC = () => {
             {formData.photos.length < 5 && (
               <div className="mt-2 flex gap-2">
                 <input
+                  data-testid="dish-photo-url"
                   type="text"
                   placeholder="Or paste image URL..."
                   onKeyPress={(e) => {
@@ -542,6 +549,7 @@ export const DishForm: React.FC = () => {
                   className="flex-1 border rounded px-3 py-2 text-sm"
                 />
                 <button
+                  data-testid="dish-photo-add-url"
                   type="button"
                   onClick={(e) => {
                     const input = (e.currentTarget.previousSibling as HTMLInputElement);
@@ -562,6 +570,7 @@ export const DishForm: React.FC = () => {
                 Category *
               </label>
               <select
+                data-testid="dish-category"
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
@@ -581,6 +590,7 @@ export const DishForm: React.FC = () => {
                 Portion Size (g) *
               </label>
               <input
+                data-testid="dish-portion"
                 type="text"
                 inputMode="decimal"
                 name="portionSize"
@@ -600,6 +610,7 @@ export const DishForm: React.FC = () => {
 
           <div className="flex gap-2 mb-4">
             <select
+              data-testid="ingredient-product"
               value={selectedProductId}
               onChange={(e) => setSelectedProductId(e.target.value ? parseInt(e.target.value) : '')}
               className="flex-1 border rounded px-3 py-2"
@@ -613,6 +624,7 @@ export const DishForm: React.FC = () => {
             </select>
 
             <input
+              data-testid="ingredient-amount"
               type="text"
               inputMode="decimal"
               placeholder="Quantity (g)"
@@ -622,6 +634,7 @@ export const DishForm: React.FC = () => {
             />
 
             <button
+              data-testid="add-ingredient-button"
               type="button"
               onClick={handleAddIngredient}
               className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
@@ -657,6 +670,7 @@ export const DishForm: React.FC = () => {
           </div>
 
           <button
+            data-testid="dish-auto-calculate"
             type="button"
             onClick={handleAutoCalculate}
             className="mt-4 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
@@ -675,6 +689,7 @@ export const DishForm: React.FC = () => {
                 Calories *
               </label>
               <input
+                data-testid="dish-calories"
                 type="text"
                 inputMode="decimal"
                 name="caloriesPerPortion"
@@ -691,6 +706,7 @@ export const DishForm: React.FC = () => {
                 Proteins (g) *
               </label>
               <input
+                data-testid="dish-proteins"
                 type="text"
                 inputMode="decimal"
                 name="proteinsPerPortion"
@@ -707,6 +723,7 @@ export const DishForm: React.FC = () => {
                 Fats (g) *
               </label>
               <input
+                data-testid="dish-fats"
                 type="text"
                 inputMode="decimal"
                 name="fatsPerPortion"
@@ -724,6 +741,7 @@ export const DishForm: React.FC = () => {
                 Carbs (g) *
               </label>
               <input
+                data-testid="dish-carbs"
                 type="text"
                 inputMode="decimal"
                 name="carbsPerPortion"
@@ -743,6 +761,7 @@ export const DishForm: React.FC = () => {
           <div className="flex gap-4">
             <label className="flex items-center">
               <input
+                data-testid="dish-vegan"
                 type="checkbox"
                 name="vegan"
                 checked={formData.vegan}
@@ -756,6 +775,7 @@ export const DishForm: React.FC = () => {
             </label>
             <label className="flex items-center">
               <input
+                data-testid="dish-no-gluten"
                 type="checkbox"
                 name="noGluten"
                 checked={formData.noGluten}
@@ -769,6 +789,7 @@ export const DishForm: React.FC = () => {
             </label>
             <label className="flex items-center">
               <input
+                data-testid="dish-no-sugar"
                 type="checkbox"
                 name="noSugar"
                 checked={formData.noSugar}
@@ -785,12 +806,14 @@ export const DishForm: React.FC = () => {
 
         <div className="flex gap-4">
           <button
+            data-testid="dish-submit"
             type="submit"
             className="flex-1 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
           >
             {id ? 'Update Dish' : 'Create Dish'}
           </button>
           <button
+            data-testid="dish-cancel"
             type="button"
             onClick={() => navigate('/dishes')}
             className="flex-1 bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
